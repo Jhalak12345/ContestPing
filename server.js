@@ -1,0 +1,45 @@
+const express = require("express");
+const { getFilteredContests, getAvailableCategories } = require("./contestService");
+const { getPreferences, savePreferences } = require("./storage");
+
+const app = express();
+const path = require("path");
+
+app.use(express.static("public"));
+app.use(express.json());
+const PORT = 3000;
+
+app.get("/api/contests", async (req, res) => {
+  try {
+    res.json(await getFilteredContests());
+  } catch (error) {
+    res.status(500).json({ error: "Could not fetch contests" });
+  }
+});
+
+app.get("/api/categories", async (req, res) => {
+  try {
+    res.json(await getAvailableCategories());
+  } catch (error) {
+    res.status(500).json({ error: "Could not fetch categories" });
+  }
+});
+
+app.get("/api/preferences", (req, res) => {
+  res.json(getPreferences());
+});
+
+app.post("/api/preferences", (req, res) => {
+  const { selectedCategories } = req.body;
+
+  if (!Array.isArray(selectedCategories)) {
+    return res.status(400).json({ error: "selectedCategories must be a list" });
+  }
+
+  savePreferences(selectedCategories);
+  res.json({ success: true });
+});
+
+app.listen(PORT, () => {
+  console.log("Server running at http://localhost:" + PORT);
+});
