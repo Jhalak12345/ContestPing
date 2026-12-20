@@ -29,4 +29,17 @@ function savePreferences(selectedCategories) {
   writeData(data);
 }
 
-module.exports = { getPreferences, savePreferences };
+function hasBeenSent(key) {
+  const data = readData();
+  return (data.sentReminders || []).includes(key);
+}
+
+function markAsSent(key) {
+  const data = readData();
+  data.sentReminders = data.sentReminders || [];
+  if (!data.sentReminders.includes(key)) {
+    data.sentReminders.push(key);
+    writeData(data);
+  }
+}
+module.exports = { getPreferences, savePreferences, hasBeenSent, markAsSent };

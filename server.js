@@ -1,6 +1,8 @@
 const express = require("express");
 const { getFilteredContests, getAvailableCategories } = require("./contestService");
 const { getPreferences, savePreferences } = require("./storage");
+const cron = require("node-cron");
+const { checkReminders } = require("./reminders");
 
 const app = express();
 const path = require("path");
@@ -42,4 +44,16 @@ app.post("/api/preferences", (req, res) => {
 
 app.listen(PORT, () => {
   console.log("Server running at http://localhost:" + PORT);
+
+  checkReminders().catch(error => {
+    console.log("Startup reminder check failed:", error.message);
+  });
+});
+
+cron.schedule("*/5 * * * *", async () => {
+  try {
+    await checkReminders();
+  } catch (error) {
+    console.log("Reminder check failed:", error.message);
+  }
 });
