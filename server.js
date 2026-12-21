@@ -1,3 +1,4 @@
+require("./bot");
 const express = require("express");
 const { getFilteredContests, getAvailableCategories } = require("./contestService");
 const { getPreferences, savePreferences } = require("./storage");

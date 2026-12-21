@@ -42,4 +42,13 @@ function markAsSent(key) {
     writeData(data);
   }
 }
-module.exports = { getPreferences, savePreferences, hasBeenSent, markAsSent };
+function saveChatId(chatId) {
+  const data = readData();
+  data.chatId = chatId;
+  writeData(data);
+}
+
+function getChatId() {
+  return readData().chatId || null;
+}
+module.exports = { getPreferences, savePreferences, hasBeenSent, markAsSent, saveChatId, getChatId };

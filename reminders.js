@@ -1,24 +1,14 @@
 const { getFilteredContests } = require("./contestService");
 const { hasBeenSent, markAsSent } = require("./storage");
+const { REMINDERS } = require("./config");
+const { formatReminder } = require("./messages");
 
-const REMINDERS = [
-  { label: "24h", ms: 24 * 60 * 60 * 1000 },
-  { label: "1h", ms: 1 * 60 * 60 * 1000 }
-];
-
-function formatTimeLeft(ms) {
-  const totalMinutes = Math.round(ms / 60000);
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+async function sendReminder(contest, msLeft) {
+  const { sendToOwner } = require("./bot");
+  await sendToOwner(formatReminder(contest, msLeft));
 }
 
-function sendReminder(contest, msLeft) {
-  console.log(`REMINDER: ${contest.name} starts in ${formatTimeLeft(msLeft)}`);
-  console.log(`  ${contest.link}`);
-}
-
-function processContests(contests, now, send) {
+async function processContests(contests, now, send) {
   for (const contest of contests) {
     const msLeft = contest.startTime - now;
     if (msLeft <= 0) continue;
@@ -30,7 +20,13 @@ function processContests(contests, now, send) {
     const latestKey = contest.link + "|" + latest.label;
     if (hasBeenSent(latestKey)) continue;
 
-    send(contest, msLeft);
+    try {
+      await send(contest, msLeft);
+    } catch (error) {
+      console.log("Could not send reminder for " + contest.name + ":", error.message);
+      continue;
+    }
+
     for (const r of due) {
       markAsSent(contest.link + "|" + r.label);
     }
@@ -39,7 +35,7 @@ function processContests(contests, now, send) {
 
 async function checkReminders() {
   const contests = await getFilteredContests();
-  processContests(contests, Date.now(), sendReminder);
+  await processContests(contests, Date.now(), sendReminder);
 }
 
 module.exports = { checkReminders, processContests };

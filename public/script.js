@@ -1,5 +1,14 @@
 let allContests = [];
 
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function categoryColor(category) {
   let hash = 0;
   for (const ch of category) {
@@ -45,17 +54,17 @@ function renderContests() {
 
     const card = document.createElement("div");
     card.className = "card";
-        card.innerHTML = `
+           card.innerHTML = `
       <div class="card-top">
         <div class="badges">
-          <span class="badge ${c.platform.toLowerCase()}">${c.platform}</span>
-          <span class="badge" style="background:${categoryColor(c.category)}">${shortCategory(c.category)}</span>
+          <span class="badge ${c.platform.toLowerCase()}">${escapeHtml(c.platform)}</span>
+          <span class="badge" style="background:${categoryColor(c.category)}">${escapeHtml(shortCategory(c.category))}</span>
         </div>
         <span class="countdown">${timeLeft(c.startTime)}</span>
       </div>
-      <h3>${c.name}</h3>
+      <h3>${escapeHtml(c.name)}</h3>
       <p class="meta">${date} &middot; ${c.durationMinutes} min</p>
-      <a href="${c.link}" target="_blank">Open contest</a>
+      <a href="${escapeHtml(c.link)}" target="_blank" rel="noopener noreferrer">Open contest</a>
     `;
     list.appendChild(card);
   }
@@ -75,12 +84,12 @@ function renderCategories(categories, selected) {
   for (const platform in groups) {
     const group = document.createElement("div");
     group.className = "group";
-    group.innerHTML = `<h4>${platform}</h4>`;
+        group.innerHTML = `<h4>${escapeHtml(platform)}</h4>`;
 
     for (const cat of groups[platform]) {
       const checked = selected === null || selected.includes(cat);
       const label = document.createElement("label");
-      label.innerHTML = `<input type="checkbox" value="${cat}" ${checked ? "checked" : ""}> ${shortCategory(cat)}`;
+            label.innerHTML = `<input type="checkbox" value="${escapeHtml(cat)}" ${checked ? "checked" : ""}> ${escapeHtml(shortCategory(cat))}`;
       group.appendChild(label);
     }
     box.appendChild(group);
