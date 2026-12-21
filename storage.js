@@ -1,8 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const DATA_FILE = path.join(__dirname, "data.json");
-
+const DATA_FILE = path.join(process.env.DATA_DIR || __dirname, "data.json");
 const DEFAULT_DATA = {
   preferences: { selectedCategories: null }
 };

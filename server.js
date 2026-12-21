@@ -7,6 +7,11 @@ const cron = require("node-cron");
 const { checkReminders } = require("./reminders");
 
 const app = express();
+app.get("/healthz", (req, res) => res.send("ok"));
+
+if (process.env.WEB_ENABLED === "false") {
+  app.use((req, res) => res.status(404).send("Not found"));
+}
 const path = require("path");
 
 app.use(express.static("public"));
