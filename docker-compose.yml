@@ -1,0 +1,15 @@
+services:
+  contestping:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      WEB_ENABLED: "false"
+      DATA_DIR: /data
+    volumes:
+      - contestping-data:/data
+
+volumes:
+  contestping-data:
