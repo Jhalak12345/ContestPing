@@ -1,3 +1,4 @@
+require("dotenv").config();
 require("./bot");
 const express = require("express");
 const { getFilteredContests, getAvailableCategories } = require("./contestService");
@@ -10,7 +11,7 @@ const path = require("path");
 
 app.use(express.static("public"));
 app.use(express.json());
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.get("/api/contests", async (req, res) => {
   try {
@@ -57,4 +58,13 @@ cron.schedule("*/5 * * * *", async () => {
   } catch (error) {
     console.log("Reminder check failed:", error.message);
   }
+});
+
+process.on("unhandledRejection", error => {
+  console.log("Unhandled problem:", error);
+});
+
+process.on("uncaughtException", error => {
+  console.log("Fatal error, shutting down so it can restart:", error);
+  process.exit(1);
 });
