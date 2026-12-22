@@ -93,5 +93,72 @@ LeetCode / Codeforces / CodeChef
 - Clean up old reminder history automatically
 - Turn notifications on and off from the bot
 
-## Deployment
+## 🚀 Deployment
+
+ContestPing is deployed on **Suga Cloud**, allowing the web dashboard and Telegram bot to run independently of a local machine.
+
+### 🔗 Live Demo
+
+[Access ContestPing](https://msbfjxjql07f-production-wxk0h3rf.us-central1.suga.run)
+
+### Deployment Configuration
+
+| Component | Configuration |
+|-----------|---------------|
+| Hosting Platform | Suga Cloud |
+| Environment | Production |
+| Containerization | Docker |
+| Backend | Node.js + Express.js |
+| Service Port | 3000 |
+| Protocol | HTTPS |
+| Bot Communication | Telegram Bot API (Long Polling) |
+| Persistent Storage | 1 GiB Volume |
+
+### Deployment Architecture
+
+```mermaid
+flowchart TD
+    A[GitHub Repository] --> B[Suga Cloud]
+    B --> C[Docker Container]
+    C --> D[Express Server]
+    C --> E[Telegram Bot]
+    D --> F[Web Dashboard]
+    E --> G[Telegram Users]
+    C --> H[Persistent Storage]
+    C --> I[Contest Data Sources]
+```
+
+### Environment Variables
+
+The following environment variables are configured securely through the Suga dashboard:
+
+| Variable | Description |
+|----------|-------------|
+| `TELEGRAM_BOT_TOKEN` | Telegram bot authentication token |
+| `PORT` | Backend server port (3000) |
+| `WEB_ENABLED` | Enables the web dashboard |
+| `DATA_DIR` | Persistent data directory (/data) |
+
+Sensitive credentials are excluded from version control and managed through environment variables.
+
+### Persistent Storage
+
+A dedicated persistent storage volume is mounted at `/data` to retain user preferences, registered chat IDs, and reminder history across container restarts and redeployments.
+
+### Deployment Features
+
+- Cloud-hosted backend and Telegram bot.
+- Publicly accessible web dashboard over HTTPS.
+- Automated contest fetching and reminder scheduling.
+- Docker-based containerized deployment.
+- Secure environment variable management.
+- Persistent storage for application data.
+- Independent operation without requiring a local machine to remain active.
+
+### Health Check
+
+The application provides a health check endpoint to verify backend availability:
+
+[Check Service Health](https://msbfjxjql07f-production-wxk0h3rf.us-central1.suga.run/healthz)
+
 
